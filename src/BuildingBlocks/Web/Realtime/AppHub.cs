@@ -111,6 +111,18 @@ public class AppHub : Hub
         {
             // Client disconnected mid-connect — expected, swallow.
         }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "AppHub connection failed. ConnectionId: {ConnectionId}, " +
+                "UserId: {UserId}, TenantId: {TenantId}",
+                Context.ConnectionId,
+                GetUserId(),
+                GetTenantId());
+
+            throw;
+        }
     }
  
     public override async Task OnDisconnectedAsync(Exception? exception)

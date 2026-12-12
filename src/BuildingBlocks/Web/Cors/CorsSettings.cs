@@ -6,4 +6,5 @@ public class CorsSettings
     public string[] AllowedOrigins { get; init; } = [];
     public string[] AllowedHeaders { get; init; } = ["*"];
     public string[] AllowedMethods { get; init; } = ["*"];
+    public string[] ExposedHeaders { get; set; } = ["Content-Disposition"];
 }

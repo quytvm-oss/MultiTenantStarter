@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 using StackExchange.Redis;
 
@@ -17,14 +18,19 @@ public static class Extensions
         ArgumentNullException.ThrowIfNull(configuration);
 
         var redis = configuration["CachingOptions:Redis"];
-        var signalr = services.AddSignalR();
+        var signalr = services.AddSignalR(options =>
+        {
+            options.EnableDetailedErrors = true;
+        });
         if (!string.IsNullOrWhiteSpace(redis))
         {
             signalr.AddStackExchangeRedis(redis, options => options.Configuration.ChannelPrefix =
                 RedisChannel.Literal("signalr"));
         }
 
-        services.AddSingleton<IPresenceTracker, RedisPresenceTracker>();
+        services.AddSingleton<IPresenceTracker, InMemoryPresenceTracker>();
+        services.TryAddSingleton<IChannelMembershipChecker, NullChannelMembershipChecker>();
+        services.TryAddSingleton<IUserChannelLookup, NullUserChannelLookup>();
 
         return services;
     }

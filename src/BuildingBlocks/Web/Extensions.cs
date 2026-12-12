@@ -160,7 +160,7 @@ public static class Extensions
     }
     
     
-     public static WebApplication UsePlatform(this WebApplication app, Action<PipelineOptions>? configure = null)
+    public static WebApplication UsePlatform(this WebApplication app, Action<PipelineOptions>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(app);
 
@@ -170,6 +170,8 @@ public static class Extensions
         var corsEnabled = options.UseCors && IsCorsEnabled(app.Configuration);
         var openApiEnabled = options.UseOpenApi && IsOpenApiEnabled(app.Configuration);
 
+        app.UseForwardedHeaders();
+        app.UseSecurityHeaders();
         app.UseExceptionHandler();
         app.UseResponseCompression();
         //app.UseAppLogging();
@@ -182,9 +184,13 @@ public static class Extensions
         }
 
         app.UseHttpsRedirection();
-
-        app.UseSecurityHeaders();
-
+        app.UseRouting();
+        
+        if (openApiEnabled)
+        {
+            app.UseAppOpenApi();
+        }
+        
         // Serve static files as early as possible to short-circuit pipeline
         if (options.ServeStaticFiles)
         {
@@ -199,15 +205,11 @@ public static class Extensions
         app.UseFileStorageStaticContent();
 
         app.UseJobDashboard();
-        app.UseRouting();
-
-        if (openApiEnabled)
-        {
-            app.UseAppOpenApi();
-        }
+        
         app.UseMiddleware<CsrfGuardMiddleware>(); 
         app.UseAuthentication();
-
+        app.UseMiddleware<CurrentUserMiddleware>();
+        
         // Let each module register its own middleware (e.g. Auditing registers AuditHttpMiddleware)
         app.UseModuleMiddlewares();
 
@@ -236,7 +238,6 @@ public static class Extensions
         {
             app.MapHeroRealtime();
         }
-        app.UseMiddleware<CurrentUserMiddleware>();
         return app;
     }
     

@@ -19,3 +19,23 @@ public interface IUserChannelLookup
 {
     ValueTask<IReadOnlyList<Guid>> ListMyChannelIdsAsync(string userId, CancellationToken cancellationToken = default);
 }
+
+internal sealed class NullChannelMembershipChecker
+    : IChannelMembershipChecker
+{
+    public ValueTask<bool> IsMemberAsync(
+        Guid channelId,
+        string userId,
+        CancellationToken cancellationToken = default)
+        => ValueTask.FromResult(false);
+}
+
+internal sealed class NullUserChannelLookup
+    : IUserChannelLookup
+{
+    public ValueTask<IReadOnlyList<Guid>> ListMyChannelIdsAsync(
+        string userId,
+        CancellationToken cancellationToken = default)
+        => ValueTask.FromResult<IReadOnlyList<Guid>>(
+            Array.Empty<Guid>());
+}
