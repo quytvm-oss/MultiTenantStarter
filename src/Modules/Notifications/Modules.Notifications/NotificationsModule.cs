@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
 
+using Modules.Notifications.Contracts.Authorization;
 using Modules.Notifications.Data;
 using Modules.Notifications.Features.v1.Notifications.GetUnreadCount;
 using Modules.Notifications.Features.v1.Notifications.ListNotifications;
@@ -16,6 +17,8 @@ using Modules.Notifications.Features.v1.Notifications.MarkAllNotificationsRead;
 using Modules.Notifications.Features.v1.Notifications.MarkNotificationRead;
 
 using Persistence;
+
+using Shared.Identity;
 
 using Web.Modules;
 
@@ -28,6 +31,8 @@ public class NotificationsModule : IModule
         ArgumentNullException.ThrowIfNull(builder);
 
         var services = builder.Services;
+        
+        PermissionConstants.Register(NotificationPermissions.All);
 
         services.AddCustomDbContext<NotificationsDbContext>();
         services.AddScoped<IDbInitializer, NotificationsDbInitializer>();
