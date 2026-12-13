@@ -29,10 +29,10 @@ public class NotificationsModule : IModule
     public void ConfigureServices(IHostApplicationBuilder builder, bool isWebHost = true)
     {
         ArgumentNullException.ThrowIfNull(builder);
-
-        var services = builder.Services;
         
         PermissionConstants.Register(NotificationPermissions.All);
+
+        var services = builder.Services;
 
         services.AddCustomDbContext<NotificationsDbContext>();
         services.AddScoped<IDbInitializer, NotificationsDbInitializer>();
