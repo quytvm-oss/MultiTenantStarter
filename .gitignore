@@ -483,3 +483,4 @@ $RECYCLE.BIN/
 
 src/Host/StorageFiles
 src/Host/MultiTenantStarter.Api/audit-dlq
+deploy/docker/.env.dev
